@@ -4,6 +4,10 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const { randomUUID } = require('crypto');
 const path = require('path');
+const {
+  initializeWebSocket,
+  broadcastActivity,
+} = require('./websocket');
 
 const { connectDB } = require('./database');
 const {
@@ -415,9 +419,11 @@ async function startServer() {
   await connectDB();
   await initializeDatabase();
 
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`Kaiwa service listening on port ${port}`);
   });
+
+  initializeWebSocket(server);
 }
 
 startServer().catch((error) => {
