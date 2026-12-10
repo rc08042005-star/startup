@@ -1,5 +1,7 @@
 # Kaiwa
 
+T8WBVMdbG2CKOsBP
+
 [My Notes](notes.md)
 
 Kaiwa is a text-focused communication platform where users can share thoughts, opinions, research, articles, and educational discussions. The application is designed to encourage meaningful written communication rather than focusing on media-heavy features such as videos, audio, or photo sharing.
@@ -187,3 +189,13 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
 - [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
 - [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+
+## WebSocket Deliverable
+
+- Backend WebSocket server implemented using the ws library.
+- React frontend connects to the WebSocket server.
+- Real-time notifications for publishing, editing, deleting, liking, and commenting on posts.
+- Posts automatically refresh when community activity occurs.
+- Simulated activity replaced with actual server events.
+- Automatic WebSocket reconnection.
+- Tested real-time updates using two browser windows.

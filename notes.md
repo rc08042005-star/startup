@@ -67,3 +67,11 @@ Currently, user accounts and posts are stored in memory. This means the data is 
 - Configured MongoDB Atlas network access.
 - Learned that MongoDB Atlas uses IP access lists
   to control database connections.
+## WebSocket Notes
+
+- WebSocket enables real-time communication between the server and clients.
+- The ws library provides backend WebSocket functionality.
+- Vite proxies WebSocket connections to the backend.
+- JSON messages communicate community activity.
+- HTTPS websites require secure WebSocket connections (wss).
+- React useEffect manages WebSocket connections and cleanup.
