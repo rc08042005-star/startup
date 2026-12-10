@@ -1,12 +1,7 @@
 
 import { useState, useEffect } from 'react';
 
-const activityMessages = [
-  'Alex published a new post.',
-  'Chris liked an article.',
-  'Someone joined the Kaiwa community.',
-  'A new discussion has started.',
-];
+
 
 async function apiRequest(path, options = {}) {
   const response = await fetch(path, options);
@@ -73,20 +68,65 @@ export default function Feed({ username }) {
     fetchQuote();
   }, []);
 
-  // Simulate real-time activity
+  // Receive real-time activity through WebSocket
+  const [connected, setConnected] = useState(false);
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      const randomMessage =
-        activityMessages[
-          Math.floor(Math.random() * activityMessages.length)
-        ];
+    let socket;
+    let retry;
+    let stopped = false;
 
-      setActivities((previous) =>
-        [randomMessage, ...previous].slice(0, 5)
+    function connect() {
+      const protocol =
+        window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+
+      socket = new WebSocket(
+        `${protocol}//${window.location.host}/ws`
       );
-    }, 10000);
 
-    return () => clearInterval(interval);
+      socket.onopen = () => {
+        setConnected(true);
+
+        apiRequest('/api/posts')
+          .then(setPosts)
+          .catch(console.error);
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.type === 'activity') {
+            setActivities((previous) =>
+              [data.message, ...previous].slice(0, 5)
+            );
+
+            apiRequest('/api/posts')
+              .then(setPosts)
+              .catch(console.error);
+          }
+        } catch (error) {
+          console.error('WebSocket error:', error);
+        }
+      };
+
+      socket.onclose = () => {
+        if (!stopped) {
+          setConnected(false);
+          retry = setTimeout(connect, 3000);
+        }
+      };
+
+      socket.onerror = () => socket.close();
+    }
+
+    connect();
+
+    return () => {
+      stopped = true;
+      clearTimeout(retry);
+      if (socket) socket.close();
+    };
   }, []);
 
   async function handlePublish(event) {
@@ -111,16 +151,13 @@ export default function Feed({ username }) {
         body: JSON.stringify({ title, content }),
       });
 
-      setPosts((previous) => [newPost, ...previous]);
+      setPosts((previous) => [newPost, ...previous.filter((post) => post.id !== newPost.id)]);
 
       setTitle('');
       setContent('');
       setMessage('Your post was published successfully!');
 
-      setActivities((previous) =>
-        [`${username} published a new post.`, ...previous]
-          .slice(0, 5)
-      );
+
     } catch (error) {
       setMessage(error.message);
     }
@@ -513,7 +550,7 @@ export default function Feed({ username }) {
         <h2>Live Activity</h2>
 
         <p>
-          Simulated community activity updates every 10 seconds.
+          {connected ? 'Connected — receiving live updates' : 'Connecting to live activity...'}
         </p>
 
         <ul>
