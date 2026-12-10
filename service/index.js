@@ -4,12 +4,14 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const { randomUUID } = require('crypto');
 const path = require('path');
+
 const {
   initializeWebSocket,
   broadcastActivity,
 } = require('./websocket');
 
 const { connectDB } = require('./database');
+
 const {
   users,
   posts,
@@ -32,7 +34,10 @@ const cookieOptions = {
 };
 
 function publicUser(user) {
-  return { id: user.id, email: user.email };
+  return {
+    id: user.id,
+    email: user.email,
+  };
 }
 
 function publicPost(post) {
@@ -119,6 +124,7 @@ app.post('/api/auth/create', async (req, res, next) => {
           message: 'User already exists',
         });
       }
+
       throw error;
     }
 
@@ -239,6 +245,10 @@ app.post('/api/posts', verifyAuth, async (req, res, next) => {
 
     await posts().insertOne(post);
 
+    broadcastActivity(
+      'A community member published a new post.'
+    );
+
     res.status(201).json(publicPost(post));
   } catch (error) {
     next(error);
@@ -287,6 +297,10 @@ app.put('/api/posts/:id', verifyAuth, async (req, res, next) => {
       });
     }
 
+    broadcastActivity(
+      'A community member edited a post.'
+    );
+
     res.json(publicPost(result));
   } catch (error) {
     next(error);
@@ -313,6 +327,10 @@ app.delete('/api/posts/:id', verifyAuth, async (req, res, next) => {
       });
     }
 
+    broadcastActivity(
+      'A community member deleted a post.'
+    );
+
     res.status(204).send();
   } catch (error) {
     next(error);
@@ -332,6 +350,10 @@ app.post('/api/posts/:id/like', verifyAuth, async (req, res, next) => {
     );
 
     if (unlike) {
+      broadcastActivity(
+        'A community member unliked a post.'
+      );
+
       return res.json(publicPost(unlike));
     }
 
@@ -346,6 +368,10 @@ app.post('/api/posts/:id/like', verifyAuth, async (req, res, next) => {
         message: 'Post not found',
       });
     }
+
+    broadcastActivity(
+      'A community member liked a post.'
+    );
 
     res.json(publicPost(liked));
   } catch (error) {
@@ -381,6 +407,10 @@ app.post('/api/posts/:id/comment', verifyAuth, async (req, res, next) => {
         message: 'Post not found',
       });
     }
+
+    broadcastActivity(
+      'A community member commented on a post.'
+    );
 
     res.json(publicPost(result));
   } catch (error) {
