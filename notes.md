@@ -75,3 +75,10 @@ Currently, user accounts and posts are stored in memory. This means the data is 
 - JSON messages communicate community activity.
 - HTTPS websites require secure WebSocket connections (wss).
 - React useEffect manages WebSocket connections and cleanup.
+
+### Two-way WebSocket communication
+- Client sends a subscription message when connecting.
+- Server acknowledges the subscription.
+- Subscribed clients receive live activity updates.
+- Client automatically reconnects after disconnection.
+- Updated dependencies and resolved reported vulnerabilities.
