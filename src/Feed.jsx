@@ -85,7 +85,9 @@ export default function Feed({ username }) {
       );
 
       socket.onopen = () => {
-        setConnected(true);
+        socket.send(JSON.stringify({
+          type: 'subscribe',
+        }));
 
         apiRequest('/api/posts')
           .then(setPosts)
@@ -95,6 +97,10 @@ export default function Feed({ username }) {
       socket.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
+
+          if (data.type === 'subscribed') {
+            setConnected(true);
+          }
 
           if (data.type === 'activity') {
             setActivities((previous) =>
