@@ -2,6 +2,9 @@
 
 T8WBVMdbG2CKOsBP
 
+simon
+wuQEDXv4bg23mCVt
+
 [My Notes](notes.md)
 
 Kaiwa is a text-focused communication platform where users can share thoughts, opinions, research, articles, and educational discussions. The application is designed to encourage meaningful written communication rather than focusing on media-heavy features such as videos, audio, or photo sharing.
